@@ -20,11 +20,12 @@ theme: null
 ##############################
 text_skin: default # "default" (default), "dark", "forest", "ocean", "chocolate", "orange"
 highlight_theme: default # "default" (default), "tomorrow", "tomorrow-night", "tomorrow-night-eighties", "tomorrow-night-blue", "tomorrow-night-bright"
-url     : # the base hostname & protocol for your site e.g. https://www.someone.com
+url     : https://pcmin03.github.io # the base hostname & protocol for your site e.g. https://www.someone.com
 baseurl : # does not include hostname
 title   : ChanMin Park's Blog
 description: > # this means to ignore newlines until "Language & timezone"
-  ChanMin Park's Blog
+  ChanMin Park - Vision Research Engineer at POSCO DX. Notes on 3D vision, spatial intelligence,
+  image retrieval and vision foundation models: paper reviews, CS231A study notes and ROS2.
 
 
 ## => Language and Timezone

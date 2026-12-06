@@ -3,9 +3,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 
 {%- include snippets/get-article-title.html article=page -%}
-<title>{%- if __return -%}{{ __return }} - {{ site.title }}{%- else -%}{{ site.title }}{%- endif -%}</title>
+{%- assign _page_title = __return | default: nil -%}
+{%- if page.url == '/' -%}
+  {%- assign _seo_title = page.seo_title | default: site.title -%}
+{%- elsif _page_title -%}
+  {%- assign _seo_title = _page_title | append: ' - ' | append: site.title -%}
+{%- else -%}
+  {%- assign _seo_title = site.title -%}
+{%- endif -%}
+<title>{{ _seo_title }}</title>
 
-<meta name="description" content="{%- if page.excerpt -%}{{ page.excerpt | strip_html | strip_newlines | strip | truncate: 160 }}{%- else -%}{{ site.description }}{%- endif -%}">
+{%- if page.description -%}
+  {%- assign _seo_desc = page.description | strip_html | strip_newlines | strip | truncate: 160 -%}
+{%- elsif page.excerpt -%}
+  {%- assign _seo_desc = page.excerpt | strip_html | strip_newlines | strip | truncate: 160 -%}
+{%- else -%}
+  {%- assign _seo_desc = site.description | strip_newlines | strip | truncate: 160 -%}
+{%- endif -%}
+<meta name="description" content="{{ _seo_desc | escape }}">
 {%- if site.webmaster_verifications -%}
   {%- if site.webmaster_verifications.google -%}
 <meta name="google-site-verification" content="{{ site.webmaster_verifications.google }}">
@@ -23,7 +38,16 @@
 <meta name="baidu-site-verification" content="{{ site.webmaster_verifications.baidu }}">
   {%- endif -%}
 {%- endif -%}
-<link rel="canonical" href="{%- include snippets/page-url.html -%}">
+{%- capture _canonical -%}{%- include snippets/page-url.html -%}{%- endcapture -%}
+<link rel="canonical" href="{{ _canonical | strip }}">
+<meta property="og:type" content="{% if page.url == '/' %}website{% else %}article{% endif %}">
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:title" content="{{ _seo_title | escape }}">
+<meta property="og:description" content="{{ _seo_desc | escape }}">
+<meta property="og:url" content="{{ _canonical | strip }}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ _seo_title | escape }}">
+<meta name="twitter:description" content="{{ _seo_desc | escape }}">
 
 {%- assign _paths_rss = site.paths.rss | default: site.data.variables.default.paths.rss -%}
 {%- include snippets/get-nav-url.html path=_paths_rss -%}
@@ -38,14 +62,32 @@
 {%- assign _sources = __return -%}
 <link rel="stylesheet" href="{{ _sources.font_awesome }}" >
 
+{%- if page.url == '/' -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "ChanMin Park's Blog",
+  "@type": "Person",
+  "name": "Chanmin Park",
+  "alternateName": ["ChanMin Park", "Park Chanmin", "박찬민", "pcmin03"],
+  "jobTitle": "Vision Research Engineer",
+  "worksFor": { "@type": "Organization", "name": "POSCO DX" },
   "url": "https://pcmin03.github.io/",
-  "logo": "https://pcmin03.github.io/assets/images/logo/logo.svg"
+  "knowsAbout": ["Physical AI", "Spatial Intelligence", "Vision Foundation Models", "Cross-Domain Image Retrieval", "3D Computer Vision"],
+  "sameAs": [
+    "https://github.com/pcmin03",
+    "https://www.linkedin.com/in/chan-min-park-0abab713b/"
+  ]
 }
 </script>
+{%- else -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "{{ site.title | escape }}",
+  "url": "https://pcmin03.github.io/"
+}
+</script>
+{%- endif -%}
 
 {%- include head/custom.html -%}
